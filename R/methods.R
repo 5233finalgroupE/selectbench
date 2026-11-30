@@ -16,13 +16,19 @@ select_stepwise <- function(prep, family, direction, k) {
       stats::glm(f, family = stats::binomial(), data = prep$data)
     }
   }
+  if (direction == "backward" && ncol(prep$x) >= nrow(prep$x) - 1) {
+    stop("Backward stepwise starts from the model with every predictor, which ",
+         "needs more rows (", nrow(prep$x), ") than predictor columns (",
+         ncol(prep$x), "). Use forward stepwise or the lasso instead.",
+         call. = FALSE)
+  }
   start <- if (direction == "backward") prep$formula else null_formula
   fit <- fit_model(start)
   scope <- list(lower = ~ 1, upper = prep$formula)
   fit <- suppressWarnings(
     stats::step(fit, scope = scope, direction = direction, k = k, trace = 0)
   )
-  attr(stats::terms(fit), "term.labels")
+  strip_backticks(attr(stats::terms(fit), "term.labels"))
 }
 
 # The lasso with the penalty chosen by cross-validation. `rule` is
@@ -30,7 +36,9 @@ select_stepwise <- function(prep, family, direction, k) {
 # penalty within one standard error of that).
 select_lasso <- function(prep, family, rule, nfolds) {
   if (ncol(prep$x) < 2) {
-    stop("The lasso needs at least two predictor columns.", call. = FALSE)
+    stop("The lasso needs at least two predictor columns. With one ",
+         "predictor, choose stepwise methods, for example ",
+         "methods = c(\"both_aic\", \"both_bic\").", call. = FALSE)
   }
   fit <- glmnet::cv.glmnet(prep$x, prep$y, family = family, alpha = 1,
                            nfolds = nfolds)
@@ -45,6 +53,10 @@ select_lasso <- function(prep, family, rule, nfolds) {
 select_best_subset <- function(prep, criterion) {
   n <- length(prep$y)
   p <- ncol(prep$x)
+  if (p >= n - 1) {
+    stop("Best subset needs more rows (", n, ") than predictor columns (", p,
+         "). Use forward stepwise or the lasso instead.", call. = FALSE)
+  }
   if (p > 25) {
     stop("Best subset selection searches every combination and is limited ",
          "to 25 predictor columns; there are ", p, ".", call. = FALSE)

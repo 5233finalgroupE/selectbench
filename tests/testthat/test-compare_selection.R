@@ -181,3 +181,29 @@ test_that("the print method runs and returns its input", {
   expect_output(returned <- print(res), "Variable selection on 200 rows")
   expect_identical(returned, res)
 })
+
+test_that("names with spaces are shown as written", {
+  d <- selection_demo
+  names(d)[names(d) == "x1"] <- "x one"
+  res <- compare_selection(y ~ ., d, methods = c("both_bic", "lasso_min"),
+                           seed = 1)
+  expect_equal(res$table$variable[1], "x one")
+  expect_true("x one" %in% res$selected$both_bic)
+  expect_true("x one" %in% res$selected$lasso_min)
+})
+
+test_that("more columns than rows gives a clear error for backward and best subset", {
+  set.seed(1)
+  w <- simulate_selection_data(n = 12, p = 20, beta = 1)
+  expect_error(compare_selection(y ~ ., w, methods = "backward_aic"),
+               "needs more rows")
+  expect_error(compare_selection(y ~ ., w, methods = "best_bic"),
+               "needs more rows")
+})
+
+test_that("one predictor works with stepwise and explains the lasso error", {
+  res <- compare_selection(y ~ x1, selection_demo, methods = "both_bic")
+  expect_equal(res$selected$both_bic, "x1")
+  expect_error(compare_selection(y ~ x1, selection_demo, seed = 1),
+               "choose stepwise methods")
+})

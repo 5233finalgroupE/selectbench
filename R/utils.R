@@ -134,8 +134,15 @@ prepare_selection <- function(formula, data, family) {
   assign <- attr(mm, "assign")[keep]
 
   list(data = d, x = x, y = as.numeric(y), assign = assign,
-       terms = attr(tt, "term.labels"), formula = stats::formula(tt),
+       terms = strip_backticks(attr(tt, "term.labels")),
+       formula = stats::formula(tt),
        n_dropped = nrow(data) - nrow(d))
+}
+
+# R writes non-syntactic names such as `age group` with backticks in term
+# labels; the user wrote them without, so they are shown without.
+strip_backticks <- function(x) {
+  gsub("^`|`$", "", x)
 }
 
 # Names of the variables that a set of selected columns of x belongs to. A
