@@ -2,7 +2,8 @@ Package: selectbench
 Title: Compare Variable Selection Methods and Score Them Against the Truth
 Version: 0.1.0
 Authors@R: 
-    person("Jim", "Wang", email = "maojia.wang@mail.utoronto.ca", role = c("aut", "cre"))
+    c(person("Maojia", "Wang", email = "maojia.wang@mail.utoronto.ca", role = c("aut", "cre")),
+      person("Yuxuan", "Wu", role = "aut"))
 Description: Runs several variable selection methods (forward, backward and
     bidirectional stepwise regression with AIC or BIC, the lasso with two
     common choices of the penalty, and best subset selection) on the same
@@ -27,4 +28,4 @@ Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 LazyData: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

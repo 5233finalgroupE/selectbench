@@ -290,8 +290,7 @@ help(package = "selectbench")
 
 ## Authors
 
-Jim Wang. Written as a project for CHL5233H, Statistical Programming and
-Computation for Health Data, at the University of Toronto.
+Maojia (Jim) Wang and Yuxuan (Milly) Wu
 
 ## License
 

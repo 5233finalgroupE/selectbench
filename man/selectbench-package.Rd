@@ -38,11 +38,12 @@ variable each method selected.
 }
 
 \author{
-\strong{Maintainer}: Jim Wang \email{maojia.wang@mail.utoronto.ca}
+\strong{Maintainer}: Maojia Wang \email{maojia.wang@mail.utoronto.ca}
 
 Authors:
 \itemize{
-  \item Jim Wang \email{maojia.wang@mail.utoronto.ca}
+  \item Maojia Wang \email{maojia.wang@mail.utoronto.ca}
+  \item Yuxuan Wu
 }
 
 }
