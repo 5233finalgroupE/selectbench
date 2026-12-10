@@ -87,7 +87,7 @@ Install the package from GitHub:
 
 ``` r
 # install.packages("pak")
-pak::pak("Jimmuji/selectbench")
+pak::pak("5233finalgroupE/selectbench")
 ```
 
 Then load it:
