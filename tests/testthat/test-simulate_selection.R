@@ -81,3 +81,18 @@ test_that("the print method runs", {
                             cores = 1)
   expect_output(print(sim), "Simulation: 3 data sets")
 })
+
+test_that("simulate_selection still works when R cannot fork", {
+  local_mocked_bindings(
+    mclapply = function(...) stop("Can't fork the R session in Positron."),
+    .package = "parallel"
+  )
+  expect_message(
+    blocked <- simulate_selection(n = 50, p = 5, n_sim = 3, cores = 2,
+                                  methods = "both_bic"),
+    "one core"
+  )
+  single <- simulate_selection(n = 50, p = 5, n_sim = 3, cores = 1,
+                               methods = "both_bic")
+  expect_equal(blocked$summary, single$summary)
+})

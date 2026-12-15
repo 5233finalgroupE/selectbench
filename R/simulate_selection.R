@@ -124,7 +124,7 @@ simulate_selection <- function(n = 200, p = 10, beta = c(2, -1.5, 1),
     cbind(sim = i, score_selection(fit, attr(d, "truth")))
   }
 
-  runs <- parallel::mclapply(seq_len(n_sim), one_run, mc.cores = cores)
+  runs <- run_all(seq_len(n_sim), one_run, cores)
   failed <- vapply(runs, inherits, logical(1), what = "try-error")
   if (any(failed)) {
     stop("A simulation failed: ", as.character(runs[[which(failed)[1]]]),
@@ -168,4 +168,18 @@ print.selection_sim <- function(x, ...) {
   shown[-1] <- lapply(shown[-1], round, 3)
   print(shown, row.names = FALSE)
   invisible(x)
+}
+
+# Run in parallel by forking. Some R front ends, such as Positron, do not allow
+# forking, so fall back to one core there. Every data set sets its own seed, so
+# the results are the same either way.
+run_all <- function(index, fun, cores) {
+  tryCatch(
+    parallel::mclapply(index, fun, mc.cores = cores),
+    error = function(e) {
+      message("Running on one core because this R session cannot run in ",
+              "parallel.")
+      lapply(index, fun)
+    }
+  )
 }
